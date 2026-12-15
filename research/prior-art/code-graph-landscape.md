@@ -70,6 +70,38 @@ Graphify is another graph-first structural evidence system. Its code graph is bu
 Graphify is therefore especially interesting as a bridge between a deterministic repository map and a broader project knowledge graph, while still keeping the graph a derived representation rather than the canonical source of truth.
 
 
+### Graphify: extraction boundaries and evidence provenance
+
+Graphify is particularly relevant because it combines more than one extraction mode. Its source-code graph is built from deterministic structural parsing (Tree-sitter), while non-code artifacts such as project documentation can contribute semantic entities and relationships. These outputs should not be treated as equally direct observations of the code:
+
+- **Code structure** (for example, declarations, imports and calls) can be extracted from syntax and symbol relationships.
+- **Document-derived relationships** may require semantic interpretation and should retain their supporting document/source.
+- **Cross-artifact links** can be useful hypotheses, but should not silently become verified code facts.
+
+Graphify's edge labels provide a useful provenance vocabulary:
+
+| Provenance | Interpretation for EOKS |
+|---|---|
+| `EXTRACTED` | Directly produced by an extraction process; still validate the extractor's scope and limitations. |
+| `INFERRED` | Derived by interpretation or combining evidence; do not present as a directly observed code relationship. |
+| `AMBIGUOUS` | The available evidence does not establish one unambiguous relationship; preserve the uncertainty. |
+
+These labels describe provenance, not a universal probability scale. EOKS should not convert them into numeric confidence scores unless a provider supplies a defined, calibrated measure. Where possible, evidence should also retain source locations and links to the artifacts that support it.
+
+**Freshness is a separate dimension from provenance.** A relationship can have been deterministically extracted and still be stale after the repository changes. Before relying on graph evidence for a task, the consumer should know at least which source revision or snapshot was indexed and whether the latest update completed successfully. If the provider cannot establish that the graph reflects the current worktree/revision, EOKS should treat freshness as unknown or stale rather than assume it is current. Partial or interrupted indexing should likewise be distinguishable from a completed update.
+
+This suggests a provider-neutral evidence envelope for EOKS, not a new graph schema or mandatory provider API:
+
+- provider and representation type;
+- source artifact and location (when available);
+- relationship/claim and provenance;
+- source revision or snapshot identity;
+- indexing/update completion state;
+- optional confidence only when its meaning is defined by the provider.
+
+The envelope is an EOKS-side normalization target. It should not imply that Graphify already exposes every field or that all providers must implement the same internal graph model. The purpose is to preserve enough provenance and freshness information for context compilation to decide whether graph-derived evidence is sufficient, needs corroboration, or should be excluded.
+
+
 ## Code Review Graph (CRG)
 
 **Code Review Graph (CRG)** is a local-first structural code-intelligence system focused on turning a repository graph into compact, change-aware context for AI coding tools. It parses repositories with Tree-sitter, maintains the graph incrementally, and exposes graph/search/review capabilities through CLI and MCP. Its current integration also installs skills and hooks for supported coding agents.
