@@ -45,6 +45,7 @@ When a research conclusion becomes stable, its canonical statement should move i
 - [`memory-and-knowledge.md`](memory-and-knowledge.md) — memory, knowledge lifecycle and retrieval.
 - [`memory-lifecycle.md`](memory-lifecycle.md) — lifecycle and invalidation.
 - [`session-learning.md`](session-learning.md) — learning from development-session traces.
+- [`prior-art/continual-learning-benchmarks-2026.md`](prior-art/continual-learning-benchmarks-2026.md) — continual-learning benchmarks and evidence distinguishing recall, retention, transfer, adaptation, reliability and efficiency; proposes a controlled repository-engineering experiment without adding EOKS primitives.
 - [`prior-art/agent-memory.md`](prior-art/agent-memory.md) — memory-system prior art.
 - [`prior-art/tencent-agent-memory.md`](prior-art/tencent-agent-memory.md) — TencentDB Agent Memory: multi-resolution memory, Skills, Wiki, CodeGraph, governance/loadouts and hybrid context delivery.
 - [`prior-art/knowledge-memory-context-graph.md`](prior-art/knowledge-memory-context-graph.md) — synthesis of knowledge, experience, context compilation and evaluation prompted by the knowledge/memory/context graph distinction.
