@@ -46,17 +46,31 @@ The paper reports that agents often fail to reuse knowledge across instances; de
 
 **Limitations:** the software-engineering task is a small curated sequence (19 issues across two repositories), and its reward emphasizes step efficiency. It is useful evidence and a task-design template, not a definitive ranking of memory architectures or a production SWE benchmark.
 
+The benchmark now has a public Task Suite 1.0 leaderboard reporting six task sequences, 301 task instances and 12 evaluated systems. Its live results include in-context baselines, Claude Code and dedicated memory configurations; the page reports reward, gain and cost separately. This makes it useful as a continuing empirical reference, but leaderboard positions are snapshots tied to a particular suite, model set and implementation rather than general rankings of memory architectures. [Live benchmark and leaderboard](https://snorkel.ai/leaderboard/continual-learning-bench/).
+
+### VibeMemBench (Fan et al., 2026)
+
+[Paper](https://arxiv.org/abs/2609.23570)
+
+VibeMemBench evaluates persistent memory on executable repository-coding outcomes rather than recall. It contains 111 coding targets from 90 SWE-rebench V2 repositories and 3,634 historical trajectories. Targets cover bug fixes, feature requests, interface changes and configuration work; executable tests determine whether a task is resolved.
+
+Its key design separates the **value of available experience** from the **ability of a memory system to discover and deliver it**. Each target is retained only when injected historical experience improves its executable outcome in a reference setting. That verified experience is then frozen and transferred to five held-out solvers. Direct injection improves task resolution by 1.1–4.5 percentage points on four of the five solvers and reduces agent steps on all five. However, when four existing memory systems must construct and retrieve experience from the same histories, 11 of 12 solver/system pairings fail to beat the matched memory-off baseline.
+
+**What to take from it:** add an oracle/verified-experience condition to repository-engineering experiments. It estimates the attainable value of useful prior experience independently of the system that mines, represents, stores and retrieves it. Comparing this condition with the actual EOKS learning path can localize the bottleneck: unavailable or low-value history, extraction, representation, retrieval, or application.
+
+**Limitations:** the targets are deliberately selected because injected experience helped in a reference setting. This makes the benchmark useful for testing whether systems can exploit known-useful experience, but it does not estimate how often arbitrary repository history contains useful lessons. The reported gains are modest and solver-dependent; the benchmark does not establish that any one memory architecture generalizes broadly.
+
 ### DejaVuBench (Fan et al., 2026)
 
 [Paper](https://arxiv.org/abs/2612.10884)
 
-This December 2026 preprint studies ultra-long-horizon task streams across six suites, including software engineering, data science, financial/API workflows and operational ticketing. It evaluates continual transfer across streams of 6–35 million new tokens, with policy changes and irrelevant interruptions, as well as self-improvement through repeated attempts. It compares in-context learning and external memory across nine frontier and open-weight models.
+This December 2026 preprint studies six ultra-long-horizon suites spanning data science, financial/API workflows, operational ticketing, algorithmic optimization and software engineering. It evaluates continual transfer across streams of 6–35 million new tokens, with policy changes and irrelevant interruptions, as well as self-improvement through repeated attempts. It compares in-context learning and external memory across nine frontier and open-weight models.
 
-The abstract reports that external memory can reduce exploration cost without consistently improving task success; retained lessons can produce substantial run-to-run variation; and memory-based self-improvement depends on model capability and the detail/frequency of verifier feedback.
+The full paper reports that external memory can reduce repeated exploration without consistently improving task success. Memory writes vary across seeds, and task-specific or incorrect lessons can be retrieved as if they were reusable procedures. Early errors can propagate across later tasks, while mid-stream policy changes test whether stale knowledge is revised. In the GPT-6.1-Sol/APIArch setting, pass-rate standard deviation is 41 percentage points for the file-store arm versus 1.1 points for its control; this is a configuration-specific example, not a general effect size.
 
-**What to take from it:** long-horizon evaluation needs multiple seeds, interruptions, policy changes and explicit verification signals. Retention quality and reliability across runs matter, not only average performance.
+**What to take from it:** evaluate memory hygiene and outcome reliability, not just retrieval or average efficiency. Preserve multi-seed results, inspect memory writes and reads, test invalidation after policy changes, and distinguish validated rules from task-specific observations. A cheaper trajectory that consistently follows a wrong lesson is not learning.
 
-**Limitations:** this is a recent preprint; its abstract-level findings should be treated as preliminary until the task suites, methods and full results are examined and independently replicated.
+**Limitations:** this is a recent preprint, and the large variance figures are specific to reported task/model/configuration settings rather than a universal estimate. Its controlled task suites cannot capture all the complexity of production engineering workflows.
 
 ### SWE-Bench-CL (Joshi, Chowdhury and Uysal, 2025)
 
@@ -67,6 +81,28 @@ SWE-Bench-CL reorganizes SWE-bench issues into chronological task sequences to s
 **What to take from it:** software engineering has a natural sequential structure—repository evolution, recurring conventions, related fixes and changing dependencies—that static one-task-at-a-time benchmarks miss.
 
 **Limitations:** treat this as an earlier benchmark proposal and framework, not as equivalent in maturity or evidence strength to a widely replicated benchmark. Chronological ordering and repository/task construction can introduce confounds; validate the exact task snapshots and evaluation harness before relying on reported comparisons.
+
+## Selected follow-up literature
+
+The papers below are selected because they add a useful evaluation design or a concrete mechanism comparison. This is a focused reading list, not an attempt to catalogue the continual-learning field.
+
+### Evaluation design
+
+- **[AgentCL (2026)](https://arxiv.org/abs/2606.02461)** contrasts arbitrary task streams with compositional streams where earlier sub-solutions or evidence are deliberately reusable by later tasks. Its Plasticity Gain, Stability Gain and Generalization Gain metrics separate immediate benefit, durable reuse and held-out transfer. **EOKS use:** design task streams with explicit reuse relationships and unrelated controls.
+- **[SkillLearnBench (2026)](https://arxiv.org/abs/2604.20087) · [code](https://github.com/cxcscmu/SkillLearnBench)** evaluates 20 verified skill-dependent tasks across 15 subdomains (100 instances) at three levels: skill quality, execution trajectory and task outcome. It finds that gains are task/model-dependent; external feedback helps iterative improvement, while self-feedback alone can drift. **EOKS use:** inspect candidate quality and actual procedure use, not just final success.
+- **[ContinualSkillBench (2026)](https://arxiv.org/abs/2608.03874)** contains five domains with 100 interconnected subtasks each. Sequential context and feedback perform comparably to explicit skill maintenance on average, while explicit skills help selectively on reusable-procedure and precise-output tasks. **EOKS use:** keep ordinary history/context as a serious baseline; show that governed abstraction adds value beyond exposure.
+- **[ServeLearnBench (2026)](https://arxiv.org/abs/2610.07792) · [code and results](https://github.com/Infini-AI-Lab/ServeLearnBench)** tests agents learning hidden rules from serving feedback as policies change. Its nine scenarios span 53 environment windows, 4,508 serving tasks and 3,210 held-out tests. It measures acquisition, revision and non-monotonic changes, including regressions on behavior whose rules did not change. **EOKS use:** test invalidation, adaptation cost and collateral regressions—not merely whether a new rule is learned.
+
+### Learning mechanisms
+
+- **[Trace2Skill (2026)](https://arxiv.org/abs/2603.25158)** analyzes a pool of successful and failed trajectories in parallel, then hierarchically consolidates local lessons into reusable skills. Its experiments cover spreadsheet, VisionQA and math tasks, including transfer across model scales. **EOKS use:** the strongest mechanism-level comparison for batch/multi-trajectory induction versus EOKS's existing cross-session pattern mining; test it without assuming its reported gains transfer to coding.
+- **[ArcMemo (2025)](https://arxiv.org/abs/2509.04439) · [code](https://github.com/matt-seb-ho/arc_memo)** stores concept-level abstractions distilled from ARC solution traces rather than instance-specific answers. It reports a 7.5% relative gain over its no-memory baseline in its tested ARC setup. Continual-ARC discusses it as prior ARC memory work. **EOKS use:** a representation/retrieval comparator only; ARC results do not establish software-engineering transfer.
+
+### Adjacent approaches (not current EOKS design recommendations)
+
+- **[Self-Direction (2026)](https://arxiv.org/abs/2610.31846)** converts failures into individually routable LoRA repair adapters while keeping the base model frozen. This is parametric adaptation and belongs in a separate open-weight-model experiment, not the current external-knowledge lifecycle.
+- **[Continual Harness (2026)](https://arxiv.org/abs/2605.09998) · [project](https://continual-harness.github.io/)** adapts prompts, subagents, skills and memory online in embodied environments. It is a useful comparison for harness-level self-modification and evidence auditing, not a reason to duplicate EOKS's existing governance/control concepts.
+- Earlier experience-based foundations include [Reflexion](https://arxiv.org/abs/2303.11366), [ExpeL](https://arxiv.org/abs/2308.10144) and [CLIN](https://arxiv.org/abs/2310.10134). They provide historical context, but do not replace controlled evaluation on current coding-agent workloads.
 
 ## Synthesis: what counts as evidence of learning?
 
@@ -118,7 +154,8 @@ Start with a narrow, reproducible repository-engineering stream rather than adop
 
 - Select a repository with a sequence of related issues or maintenance tasks and immutable task snapshots.
 - Establish a stateless baseline using a fixed model, harness, tools, instructions and verification budget.
-- Compare: (a) stateless baseline, (b) ordinary session/context history, (c) retrieved memory, and (d) a small set of human-reviewed, evidence-backed procedures.
+- Compare: (a) stateless baseline, (b) ordinary session/context history, (c) the EOKS candidate extraction / validation / retrieval path, and (d) a small set of human-reviewed, evidence-backed procedures.
+- Where feasible, add an **oracle / verified-experience condition**: inject a prior trace, patch or procedure already shown to help that target. Treat this as a diagnostic upper bound, not a deployable baseline. It separates the potential value of available experience from the ability of EOKS to discover and deliver it.
 - Evaluate on later tasks from the same repository, related held-out tasks, and a repository switch.
 - Include at least one deliberate change that makes previously valid knowledge stale.
 - Repeat runs with multiple seeds where practical; preserve trajectories, memory writes, retrievals, verification evidence and outcomes.
