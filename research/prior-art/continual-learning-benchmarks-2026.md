@@ -46,6 +46,8 @@ The paper reports that agents often fail to reuse knowledge across instances; de
 
 **Limitations:** the software-engineering task is a small curated sequence (19 issues across two repositories), and its reward emphasizes step efficiency. It is useful evidence and a task-design template, not a definitive ranking of memory architectures or a production SWE benchmark.
 
+The benchmark now has a public Task Suite 1.0 leaderboard reporting six task sequences, 301 task instances and 12 evaluated systems. Its live results include in-context baselines, Claude Code and dedicated memory configurations; the page reports reward, gain and cost separately. This makes it useful as a continuing empirical reference, but leaderboard positions are snapshots tied to a particular suite, model set and implementation rather than general rankings of memory architectures. [Live benchmark and leaderboard](https://snorkel.ai/leaderboard/continual-learning-bench/).
+
 ### VibeMemBench (Fan et al., 2026)
 
 [Paper](https://arxiv.org/abs/2609.23570)
