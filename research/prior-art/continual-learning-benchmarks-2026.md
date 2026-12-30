@@ -46,17 +46,29 @@ The paper reports that agents often fail to reuse knowledge across instances; de
 
 **Limitations:** the software-engineering task is a small curated sequence (19 issues across two repositories), and its reward emphasizes step efficiency. It is useful evidence and a task-design template, not a definitive ranking of memory architectures or a production SWE benchmark.
 
+### VibeMemBench (Fan et al., 2026)
+
+[Paper](https://arxiv.org/abs/2609.23570)
+
+VibeMemBench evaluates persistent memory on executable repository-coding outcomes rather than recall. It contains 111 coding targets from 90 SWE-rebench V2 repositories and 3,634 historical trajectories. Targets cover bug fixes, feature requests, interface changes and configuration work; executable tests determine whether a task is resolved.
+
+Its key design separates the **value of available experience** from the **ability of a memory system to discover and deliver it**. Each target is retained only when injected historical experience improves its executable outcome in a reference setting. That verified experience is then frozen and transferred to five held-out solvers. Direct injection improves task resolution by 1.1–4.5 percentage points on four of the five solvers and reduces agent steps on all five. However, when four existing memory systems must construct and retrieve experience from the same histories, 11 of 12 solver/system pairings fail to beat the matched memory-off baseline.
+
+**What to take from it:** add an oracle/verified-experience condition to repository-engineering experiments. It estimates the attainable value of useful prior experience independently of the system that mines, represents, stores and retrieves it. Comparing this condition with the actual EOKS learning path can localize the bottleneck: unavailable or low-value history, extraction, representation, retrieval, or application.
+
+**Limitations:** the targets are deliberately selected because injected experience helped in a reference setting. This makes the benchmark useful for testing whether systems can exploit known-useful experience, but it does not estimate how often arbitrary repository history contains useful lessons. The reported gains are modest and solver-dependent; the benchmark does not establish that any one memory architecture generalizes broadly.
+
 ### DejaVuBench (Fan et al., 2026)
 
 [Paper](https://arxiv.org/abs/2612.10884)
 
 This December 2026 preprint studies ultra-long-horizon task streams across six suites, including software engineering, data science, financial/API workflows and operational ticketing. It evaluates continual transfer across streams of 6–35 million new tokens, with policy changes and irrelevant interruptions, as well as self-improvement through repeated attempts. It compares in-context learning and external memory across nine frontier and open-weight models.
 
-The abstract reports that external memory can reduce exploration cost without consistently improving task success; retained lessons can produce substantial run-to-run variation; and memory-based self-improvement depends on model capability and the detail/frequency of verifier feedback.
+The full paper reports that external memory can reduce repeated exploration without consistently improving task success. Memory writes vary across seeds, and task-specific or incorrect lessons can be retrieved as if they were reusable procedures. Early errors can propagate across later tasks, while mid-stream policy changes and unrelated interruptions test whether stale or out-of-scope knowledge is revised. In some reported settings, pass-rate standard deviations reach 41 percentage points with memory, compared with at most five without it. The authors also find that increasing the memory-extractor model's capability does not clearly remove this variability.
 
-**What to take from it:** long-horizon evaluation needs multiple seeds, interruptions, policy changes and explicit verification signals. Retention quality and reliability across runs matter, not only average performance.
+**What to take from it:** evaluate memory hygiene and outcome reliability, not just retrieval or average efficiency. Preserve multi-seed results, inspect memory writes and reads, test invalidation after policy changes, and distinguish validated rules from task-specific observations. A cheaper trajectory that consistently follows a wrong lesson is not learning.
 
-**Limitations:** this is a recent preprint; its abstract-level findings should be treated as preliminary until the task suites, methods and full results are examined and independently replicated.
+**Limitations:** this is a recent preprint, and the large variance figures are specific to reported task/model/configuration settings rather than a universal estimate. Its controlled task suites cannot capture all the complexity of production engineering workflows.
 
 ### SWE-Bench-CL (Joshi, Chowdhury and Uysal, 2025)
 
@@ -118,7 +130,8 @@ Start with a narrow, reproducible repository-engineering stream rather than adop
 
 - Select a repository with a sequence of related issues or maintenance tasks and immutable task snapshots.
 - Establish a stateless baseline using a fixed model, harness, tools, instructions and verification budget.
-- Compare: (a) stateless baseline, (b) ordinary session/context history, (c) retrieved memory, and (d) a small set of human-reviewed, evidence-backed procedures.
+- Compare: (a) stateless baseline, (b) ordinary session/context history, (c) the EOKS candidate extraction / validation / retrieval path, and (d) a small set of human-reviewed, evidence-backed procedures.
+- Where feasible, add an **oracle / verified-experience condition**: inject a prior trace, patch or procedure already shown to help that target. Treat this as a diagnostic upper bound, not a deployable baseline. It separates the potential value of available experience from the ability of EOKS to discover and deliver it.
 - Evaluate on later tasks from the same repository, related held-out tasks, and a repository switch.
 - Include at least one deliberate change that makes previously valid knowledge stale.
 - Repeat runs with multiple seeds where practical; preserve trajectories, memory writes, retrievals, verification evidence and outcomes.
