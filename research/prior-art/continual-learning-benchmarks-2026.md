@@ -88,6 +88,14 @@ This section follows the references outward from Continual-ARC through the most 
 
 ### The strongest benchmark connections
 
+#### ArcMemo (Ho et al., 2025)
+
+[Paper](https://arxiv.org/abs/2509.04439) · [Code](https://github.com/matt-seb-ho/arc_memo)
+
+ArcMemo stores reusable concept-level abstractions rather than instance-specific query/answer memories, and retrieves relevant concepts for new ARC problems. It reports gains over a no-memory baseline in its tested ARC setup, while requiring feedback to distinguish productive traces from incorrect ones. Continual-ARC explicitly discusses ArcMemo as prior ARC memory work, noting that it uses a fixed pass rather than the recurring fresh-instance stream introduced by Continual-ARC.
+
+**EOKS relevance:** a useful representation-level comparator for abstraction granularity and retrieval. It reinforces that candidate concepts need correctness evidence; it does not establish long-horizon maintenance, drift handling or software-engineering transfer.
+
 #### AgentCL (Shu et al., 2026)
 
 [Paper](https://arxiv.org/abs/2606.02461)
@@ -148,7 +156,7 @@ Continual Harness lets an agent refine prompts, sub-agents, skills and memory on
 
 ### Older foundations surfaced by the citation trail
 
-- **Reflexion** ([paper](https://arxiv.org/abs/2303.11366)), **ExpeL** ([paper](https://arxiv.org/abs/2308.10144)) and **CLIN** ([paper](https://arxiv.org/abs/2310.138 oft)) are foundational context/experience-based approaches: retain reflections or abstractions from attempts and use them to guide later behavior. They are useful historical baselines, not evidence that current coding-agent memory systems learn reliably.
+- **Reflexion** ([paper](https://arxiv.org/abs/2303.11366)), **ExpeL** ([paper](https://arxiv.org/abs/2308.10144)) and **CLIN** ([paper](https://arxiv.org/abs/2310.10134)) are foundational context/experience-based approaches: retain reflections or abstractions from attempts and use them to guide later behavior. They are useful historical baselines, not evidence that current coding-agent memory systems learn reliably.
 - **LifelongAgentBench** ([paper](https://arxiv.org/abs/2505.11942)), **Evo-Memory** ([paper](https://arxiv.org/abs/2511.20857)) and **StreamBench** (2024) are earlier streaming/continual-agent benchmarks. AgentCL's critique is useful: a sequential stream alone does not prove that tasks have meaningful reusable relationships.
 - **SkillRL** ([paper](https://arxiv.org/abs/2602.08234)) and **ProcMEM** ([paper](https://arxiv.org/abs/2602.01869)) explore turning trajectories into reusable procedures, with explicit skill evolution or verification mechanisms. They are mechanism candidates to compare, not architecture templates to import wholesale.
 
