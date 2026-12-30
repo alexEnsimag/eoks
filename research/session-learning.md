@@ -296,3 +296,119 @@ trace -> episode -> candidate pattern/procedure
 ```
 
 This does not require a new EOKS primitive or autonomous weight updates. It makes the existing learning path falsifiable.
+
+
+## Contextual strategy portfolios: preserve alternatives, learn when to use them
+
+A learned procedure should not be reduced to a single global "best" strategy. Different procedures can be effective under different task conditions, constraints and risk profiles. EOKS already records scope, prerequisites, evidence, outcomes and counterexamples in Learning Records; the additional question is how those records support **selection among validated alternatives at execution time**.
+
+This is a research direction, not a new mandatory EOKS primitive or a proposal to adopt a particular optimizer.
+
+### Distinguish three problems
+
+These are related but should be evaluated separately:
+
+1. **Candidate discovery:** find potentially relevant procedures in a growing library.
+2. **Applicability and admission:** determine whether a candidate's preconditions, environment, dependencies and risk constraints hold, and whether it should be exposed at all.
+3. **Execution-time selection:** choose among admitted alternatives (or choose none), given the current workload, budget and assurance requirements.
+
+Retrieval relevance is not proof of applicability; applicability is not proof that using the procedure will improve the outcome. A retrieved Skill may also be unnecessary when the base agent can already solve the task.
+
+### Prior art and what it does—and does not—establish
+
+- **GEPA** preserves and samples candidates that perform well on different validation instances rather than always mutating the aggregate-best candidate. This helps avoid greedy search getting stuck and retains useful per-instance strengths. Its Pareto frontier is an optimization/search mechanism, however, not a complete runtime policy for deciding which reusable procedure applies to a new task. The current GEPA candidate-selection documentation also describes a per-key frontier: candidates that are competitive but never best on any key can be omitted by that selector. See [GEPA (ICLR 2026)](https://proceedings.iclr.cc/paper_files/paper/2026/hash/0e9e708b6f48e14fd0ac29e167413f76-Abstract-Conference.html) and [Candidate Selection Strategies](https://gepa.dev/guides/candidate-selection/).
+- **Quality-Diversity / MAP-Elites** explicitly maintains high-performing solutions across behavior descriptors or niches, rather than optimizing only one scalar winner. This suggests preserving alternatives across meaningful task/solution characteristics. The hard EOKS question is choosing descriptors that predict applicability without creating a brittle, overfit taxonomy. See [Quality-Diversity Algorithms](https://members.loria.fr/JBMouret/qd.html).
+- **SkillRet** studies retrieval over a large skill library and reports substantial headroom for skill retrieval. It motivates measuring discovery quality independently from downstream task success. See [SkillRet](https://arxiv.org/abs/2605.05726).
+- **Skill Retrieval Augmentation (SRA)** evaluates retrieval, skill incorporation and end-task execution as separate stages. Its reported skill-incorporation gap is particularly relevant: retrieving a useful skill does not ensure that the agent loads or uses it appropriately. See [Skill Retrieval Augmentation for Agentic AI](https://arxiv.org/abs/2604.24594).
+- **COBRA-Skills** explores contextual-bandit-guided prioritization and evidence-grounded skill evolution under an evaluation budget. It is relevant prior art for allocating experiments and adapting selection, but does not establish that a contextual bandit is the right EOKS runtime selector across arbitrary engineering tasks. See [COBRA-Skills](https://arxiv.org/abs/2609.11682).
+
+These works cover different parts of the problem. They should not be collapsed into a claim that one algorithm solves strategy learning, admission, selection and adaptation end to end.
+
+### A possible EOKS model
+
+Keep the existing Learning Record and Skill concepts. Make the portfolio an emergent set of governed procedural assets, not a new resource type:
+
+```text
+sessions / traces
+      |
+      v
+candidate procedures
+      |
+      v
+evidence + scope + prerequisites + counterexamples
+      |
+      v
+controlled evaluation
+      |
+      v
+validated procedure portfolio
+      |
+      v
+current workload + constraints + budget
+      |
+      v
+discover -> check applicability -> select / abstain
+      |
+      v
+execute -> evaluate outcome
+      |
+      v
+update evidence, confidence, scope or lifecycle status
+```
+
+A procedure's useful profile should describe the conditions under which it has evidence of working, not just its average score. Candidate descriptors may include task family, repository/environment characteristics, available tools, change size, uncertainty, risk/assurance level and resource budget. These are hypotheses for evaluation, not a required fixed schema.
+
+Selection should be allowed to return **no procedure**. It should also be allowed to return multiple compatible procedures when composition is justified; otherwise, overlapping or conflicting procedures should not all be injected merely because retrieval ranked them highly.
+
+The selector should respect hard policy and prerequisite checks before optimizing softer preferences such as expected quality, latency or cost. A learned success rate must never override a failed precondition or required assurance level.
+
+### What should be learned
+
+Keep distinct evidence for:
+
+- **Applicability:** did the task satisfy the procedure's declared conditions?
+- **Selection quality:** was this the right procedure among the available alternatives?
+- **Adoption:** was it loaded and actually followed?
+- **Execution quality:** did following it improve the task outcome?
+- **Transfer:** does it help on held-out tasks or repositories?
+- **Adaptation:** does the selector stop choosing it when conditions or evidence change?
+- **Efficiency:** did it improve outcome per unit cost, rather than merely reduce tokens or exploration?
+
+This separation helps locate the failure. A bad result may come from retrieval, an incorrect applicability judgment, poor execution, or a procedure whose evidence no longer generalizes.
+
+### Minimal experiment: global winner versus contextual portfolio
+
+Use a fixed task corpus with a mix of task families and controlled environmental/constraint variations. Derive candidate procedures from a training partition, then compare:
+
+1. **No learned procedure:** the same capable baseline agent and harness.
+2. **Global winner:** always expose the single best aggregate procedure.
+3. **Top-k retrieval:** retrieve procedures by semantic/task relevance, without explicit applicability admission.
+4. **Contextual portfolio:** retrieve candidates, check declared prerequisites and scope, then select or abstain using task descriptors and held-out evidence.
+5. **Oracle upper bound:** select the best validated procedure for each test instance using its measured outcome. This is diagnostic only, not a deployable baseline.
+
+Keep model, harness, tools, context budget, verification and retry budget identical. Split by task family/repository and, where possible, time or environment version so near-duplicate tasks do not leak across train and test.
+
+Measure:
+
+- task success and artifact quality;
+- regression and policy/precondition violations;
+- selection precision/recall and harmful-procedure exposure;
+- unnecessary skill loading and non-use after loading;
+- performance by task/environment slice, not only aggregate;
+- transfer to held-out task families;
+- adaptation after deliberate environment or dependency changes;
+- tokens, tool calls, wall time and cost;
+- selector overhead and regret relative to the oracle.
+
+Run repeated trials where stochasticity matters. Report uncertainty and per-slice regressions; a higher aggregate score must not hide a serious failure in a high-risk slice.
+
+### Questions before implementation
+
+1. Which task descriptors predict a meaningful difference between procedures, rather than merely correlate with historical examples?
+2. How should EOKS distinguish an unknown applicability condition from a known failed prerequisite?
+3. When is a portfolio worth its maintenance and selection cost compared with recomputing or using the baseline?
+4. How should delayed outcomes, contradictory evidence and concept drift change selection confidence?
+5. When should the system preserve a narrow specialist that helps a small task slice, even if its global average is lower?
+6. How can we detect that a procedure was selected but not followed, so retrieval/admission is not mistaken for execution benefit?
+
+The practical conclusion is deliberately modest: **preserve multiple validated procedures with explicit scope, then evaluate contextual admission and selection as separate decisions.** Do not introduce a bandit, MAP-Elites archive, graph or new policy service until a workload demonstrates that the simpler portfolio and selector baselines are insufficient.
