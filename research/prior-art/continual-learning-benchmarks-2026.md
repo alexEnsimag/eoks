@@ -82,6 +82,100 @@ SWE-Bench-CL reorganizes SWE-bench issues into chronological task sequences to s
 
 **Limitations:** treat this as an earlier benchmark proposal and framework, not as equivalent in maturity or evidence strength to a widely replicated benchmark. Chronological ordering and repository/task construction can introduce confounds; validate the exact task snapshots and evaluation harness before relying on reported comparisons.
 
+## Citation-driven follow-up: benchmarks and learning mechanisms
+
+This section follows the references outward from Continual-ARC through the most relevant continual-agent benchmarks and skill-learning papers. Not every paper below is a direct citation in Continual-ARC itself: some are found through the related-work sections of AgentCL, SkillLearnBench and ServeLearnBench. The distinction matters; this is a citation-network expansion, not a claim that all works belong to Continual-ARC's bibliography.
+
+### The strongest benchmark connections
+
+#### AgentCL (Shu et al., 2026)
+
+[Paper](https://arxiv.org/abs/2606.02461)
+
+AgentCL's key contribution is **controlled task relationships**. It contrasts arbitrary task streams with compositional streams in which earlier sub-solutions, evidence or workflows are deliberately reusable by later tasks. It measures plasticity gain, stability gain and generalization gain separately, and finds that naive streams can hide differences between memory systems while compositional streams expose them. It also reports interference and degradation in held-out or weakly related settings.
+
+**EOKS relevance:** this is a stronger recipe for constructing our task stream than simply selecting a chronological sequence of repository issues. Tasks should have explicit, defensible reuse relationships, plus unrelated controls. This is an evaluation-design refinement, not a new EOKS concept.
+
+#### SkillLearnBench (Zhong et al., 2026)
+
+[Paper](https://arxiv.org/abs/2604.20087) · [Code](https://github.com/cxcscmu/SkillLearnBench)
+
+SkillLearnBench has 20 verified, skill-dependent tasks across 15 subdomains, multiple parameterized instances, and deterministic verifiers. It evaluates three distinct stages: the generated skill specification, whether execution follows the intended procedure, and the final task outcome. Generated skills improve over no-skill baselines but remain far below human-authored reference skills; benefits depend on whether tasks have clear reusable workflows. Iterative improvement is more reliable with external feedback, while self-feedback alone can drift.
+
+**EOKS relevance:** our experiment should not only score task success. It should inspect whether a promoted procedure is actually selected and followed, and whether it is correct and useful. This is already compatible with EOKS's candidate → validation → promotion model; the paper sharpens what to measure at each stage.
+
+#### ContinualSkillBench (Guan et al., 2026)
+
+[Paper](https://arxiv.org/abs/2608.03874)
+
+This benchmark sequences 100 interconnected subtasks in each of five domains. Sequential execution often improves performance, but explicit skill maintenance performs similarly to retaining context and feedback on average. Explicit skills help selectively on reusable procedures and precise-output tasks; weaker models tend to accumulate larger, more fragmented skill collections.
+
+**EOKS relevance:** it is not enough to show that sequential tasks improve. The experiment needs an in-context/history baseline and must show that EOKS's abstraction and governance add value beyond simply having seen prior tasks.
+
+#### ServeLearnBench (Zheng et al., 2026)
+
+[Paper](https://arxiv.org/abs/2610.07792) · [Code](https://github.com/Infini-AI-Lab/ServeLearnBench)
+
+ServeLearnBench tests agents that must infer hidden rules from serving interactions, then revise them as the environment changes. It evaluates five harnesses across six models and 53 environment windows. The authors report a large gap between being able to follow a disclosed rule and learning that rule from experience; continual adaptation can be expensive, can damage already-correct behavior, and is often limited by insufficient exploration.
+
+**EOKS relevance:** this is the strongest evidence in this set for treating freshness, invalidation and exploration as first-class experimental conditions. Measure not only whether a procedure helps after a change, but how quickly the agent detects the change, how much exploration it spends, and whether unaffected behavior regresses.
+
+### The strongest learning-mechanism connections
+
+#### Trace2Skill (Ni et al., 2026)
+
+[Paper](https://arxiv.org/abs/2603.25158)
+
+Trace2Skill analyzes a broad pool of success and failure trajectories in parallel, proposes trajectory-level lessons, and hierarchically consolidates them into portable skills. Its central contrast is with sequentially editing a skill after each new trace, which can fragment knowledge and make results depend on update order. The authors report transfer across model scales and out-of-distribution tasks in their tested domains.
+
+**EOKS relevance:** this is the most interesting mechanism to study for EOKS's existing session-learning pipeline. EOKS already proposes comparing patterns across sessions; Trace2Skill suggests a concrete alternative to test: batch-level, multi-trajectory induction with parallel success/failure analysis, followed by consolidated candidate generation. Do not adopt it on paper claims alone; test whether it improves on EOKS's current extraction path, and whether its output remains auditable and scoped.
+
+#### Self-Direction (Kansal et al., 2026)
+
+[Paper](https://arxiv.org/abs/2610.31846) · [Project](https://self-direction.github.io/)
+
+Self-Direction turns a failed execution into a small LoRA adapter containing a behavioral repair, keeps the base weights frozen, and routes relevant adapters to future tasks. It reports improvements over retries, in-context reflection and a Skills.md baseline on its open-weight Qwen-based agents, including transfer to some unseen tasks.
+
+**EOKS relevance:** this is a distinct *parametric* learning path, not a replacement for EOKS's governed external knowledge. It is relevant only where EOKS can control open-weight model training and adapter lifecycle. It does not justify adding adapter management to the current architecture. It does, however, make the model-boundary distinction concrete: external procedures change the context/policy presented to a model; adapters change its learned behavior.
+
+#### Continual Harness / Prime Agent (Karten et al., 2026)
+
+[Paper](https://arxiv.org/abs/2605.09998) · [Prime Agent implementation](https://github.com/PrimeIntellect-ai/prime-agent)
+
+Continual Harness lets an agent refine prompts, sub-agents, skills and memory online from its own trajectories, including within a continuing episode. Prime Agent packages a related approach with a persistent RLM environment and small evidence-backed refinements to supplemental harness state, with snapshots for rollback.
+
+**EOKS relevance:** these are useful implementation and comparison targets for harness-level adaptation, but their self-editing loop overlaps with EOKS's existing control-plane and governed-change concerns. The important question is not whether EOKS should copy the harness, but whether its own validation, approval, rollback and scope controls can demonstrate better outcomes than direct self-adoption.
+
+### Older foundations surfaced by the citation trail
+
+- **Reflexion** ([paper](https://arxiv.org/abs/2303.11366)), **ExpeL** ([paper](https://arxiv.org/abs/2308.10144)) and **CLIN** ([paper](https://arxiv.org/abs/2310.138 oft)) are foundational context/experience-based approaches: retain reflections or abstractions from attempts and use them to guide later behavior. They are useful historical baselines, not evidence that current coding-agent memory systems learn reliably.
+- **LifelongAgentBench** ([paper](https://arxiv.org/abs/2505.11942)), **Evo-Memory** ([paper](https://arxiv.org/abs/2511.20857)) and **StreamBench** (2024) are earlier streaming/continual-agent benchmarks. AgentCL's critique is useful: a sequential stream alone does not prove that tasks have meaningful reusable relationships.
+- **SkillRL** ([paper](https://arxiv.org/abs/2602.08234)) and **ProcMEM** ([paper](https://arxiv.org/abs/2602.01869)) explore turning trajectories into reusable procedures, with explicit skill evolution or verification mechanisms. They are mechanism candidates to compare, not architecture templates to import wholesale.
+
+### Updated synthesis for EOKS
+
+The literature now points to four distinct failure locations in an experience-to-improvement pipeline:
+
+1. **Experience value:** does the history contain a lesson that would actually help? VibeMemBench's verified/oracle experience condition isolates this.
+2. **Induction:** can the system extract a reusable abstraction rather than a task-specific anecdote? Trace2Skill and SkillLearnBench make this a measurable stage.
+3. **Selection and application:** does the right procedure reach the agent, and does the agent follow it? SkillLearnBench's trajectory-level evaluation and Continual-ARC's inspection of actual stores/retrievals are relevant.
+4. **Stability under change:** does the system retain useful knowledge while detecting stale or harmful lessons? AgentCL, ServeLearnBench and DejaVuBench make this an explicit test.
+
+These are diagnostic stages for the existing EOKS lifecycle, not four new resources or subsystems.
+
+### Experiment implications
+
+Refine the proposed EOKS experiment as follows:
+
+- Build a **compositional task stream**: each later task should have a documented relationship to earlier tasks (reusable sub-solution, tool workflow, repository convention, or debugging procedure). Include unrelated tasks as negative controls.
+- Keep the existing stateless, history/context, EOKS-learning and human-reviewed-procedure comparisons. Add the verified/oracle-experience condition where feasible.
+- Evaluate at three points: **candidate quality** (is the extracted procedure supported, scoped and non-contradictory?), **application** (was it retrieved and followed correctly?), and **outcome** (did tests, review quality, success, retries and cost improve?).
+- Include a controlled change that invalidates one previously useful procedure, plus unaffected tasks to measure collateral regressions.
+- Compare EOKS's current cross-session pattern-mining approach with a batch/parallel multi-trajectory consolidation variant only if the experiment can hold the underlying evidence and task stream constant.
+- Keep adapter/weight updates out of the first experiment. They require a separate open-weight model track and different operational costs.
+
+**Disposition:** research is sufficient to refine the experiment, but not to add architecture. The highest-value next step remains a controlled repository-engineering experiment. Trace2Skill is the most promising mechanism-level comparison; AgentCL and SkillLearnBench are the most useful evaluation-design references; ServeLearnBench is the strongest source for drift and adaptation-cost conditions.
+
 ## Synthesis: what counts as evidence of learning?
 
 A useful evaluation should report these dimensions separately:
